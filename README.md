@@ -42,8 +42,8 @@ brief_ml_numpy_pandas/
 1. Cloner le dépôt et se placer dans le dossier du projet :
 
 ```bash
-git clone <URL_DU_REPO>
-cd brief_ml_numpy_pandas
+git clone https://github.com/romainravasini-del/brief-ml-numpy-pandas.git
+cd brief-ml-numpy-pandas
 ```
 
 2. Créer et activer un environnement virtuel :
