@@ -1,0 +1,15 @@
+# Dépendances principales
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+joblib
+jupyter
+ipykernel
+
+# Bonus
+# streamlit
+# ydata-profiling
+# mlflow
+# shap

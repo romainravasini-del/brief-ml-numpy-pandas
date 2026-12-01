@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Variables d'environnement et secrets
+.env
+.env.*
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Tracking ML
+mlruns/
+mlartifacts/
+
+# Données transformées (régénérées par le pipeline)
+data/processed/*
+!data/processed/.gitkeep
+
+# Optionnel : décommenter si vous ne souhaitez pas versionner le CSV brut ou les modèles exportés
+# data/raw/*.csv
+# models/*.joblib
