@@ -13,3 +13,4 @@ streamlit
 # ydata-profiling
 # mlflow
 # shap
+sweetviz
