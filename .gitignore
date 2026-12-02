@@ -37,3 +37,4 @@ data/processed/*
 # Optionnel : décommenter si vous ne souhaitez pas versionner le CSV brut ou les modèles exportés
 # data/raw/*.csv
 # models/*.joblib
+.csv
