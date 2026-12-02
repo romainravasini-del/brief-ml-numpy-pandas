@@ -32,9 +32,8 @@ mlartifacts/
 
 # Données transformées (régénérées par le pipeline)
 data/processed/*
-!data/processed/.gitkeep
 
 # Optionnel : décommenter si vous ne souhaitez pas versionner le CSV brut ou les modèles exportés
 data/raw/*
-!data/raw/.gitkeep
+
 # models/*.joblib
