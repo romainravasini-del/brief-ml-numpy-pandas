@@ -9,7 +9,7 @@ jupyter
 ipykernel
 
 # Bonus
-# streamlit
+streamlit
 # ydata-profiling
 # mlflow
 # shap
