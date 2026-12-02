@@ -35,6 +35,7 @@ data/processed/*
 !data/processed/.gitkeep
 
 # Optionnel : décommenter si vous ne souhaitez pas versionner le CSV brut ou les modèles exportés
-# data/raw/*.csv
+data/raw/*.csv
+data/processed/*.csv
 # models/*.joblib
 .csv
