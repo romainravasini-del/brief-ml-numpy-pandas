@@ -114,14 +114,18 @@ git checkout -b feature/<nom-feature>
 <!-- À remplir à l'issue de la semaine 1 -->
 
 **Insights métier clés (5 à 10 constats argumentés) :**
-1. `[À compléter]`
-2. `[À compléter]`
-3. `[À compléter]`
-4. `[À compléter]`
-5. `[À compléter]`
+1. **Tabagisme (`smoker`) :** facteur n°1 — les fumeurs (~20,5 % des assurés) ont des charges moyennes de `32 050 $` contre `8 434 $` pour les non-fumeurs (~3,8× plus ; médianes `34 456 $` vs `7 345 $`).
+2. **Âge (`age`) :** hausse régulière des charges avec l'âge (`r = 0,30` au global), relation linéaire plus marquée chez les non-fumeurs (`r = 0,63`) que chez les fumeurs (`r = 0,37`).
+3. **Interaction `smoker × bmi` :** corrélation globale faible (`r = 0,20`), mais très forte chez les fumeurs (`r = 0,81`) contre quasi nulle chez les non-fumeurs (`r = 0,08`), avec un net décrochage à partir de `bmi > 30`.
+4. **Nombre d'enfants (`children`) :** impact linéaire très faible (`r = 0,07`) ; médianes non monotones et effectifs faibles pour 4–5 enfants (`25` et `18` assurés).
+5. **Sexe (`sex`) :** répartition équilibrée (~50,5 % hommes / ~49,5 % femmes) ; médianes quasi identiques (`9 370 $` vs `9 413 $`), léger écart (~11 %) sur les moyennes.
+6. **Région (`region`) :** effectifs équilibrés (`324` à `364` assurés) et distributions largement chevauchantes (`southeast` plus élevé en moyenne à `14 735 $`, `northeast` en médiane à `10 058 $`).
 
 **Risques identifiés (outliers, asymétrie/skewness, variables catégorielles, etc.) :**
-- `[À compléter]`
+- **Qualité des données :** aucune valeur manquante, `1` doublon exact supprimé (`1 338` → `1 337` lignes dans `df_clean`).
+- **Asymétrie (`skewness`) de `charges` :** `1,52` (forte asymétrie à droite) ; la transformation `np.log1p(charges)` ramène le skewness à `-0,09` (piste à tester en Semaine 2).
+- **Outliers (méthode IQR) :** `139` valeurs atypiques hautes sur `charges` (`> 34 489 $`, soit `10,4 %`) et `9` sur `bmi` (`> 47,32`, soit `0,7 %`) — profils réels à ne pas supprimer automatiquement.
+- **Variables catégorielles & interactions :** encodage requis (`OneHotEncoder` sur `sex`, `smoker`, `region`) et interaction `smoker × bmi` à tester lors de la modélisation.
 
 ---
 
