@@ -16,7 +16,6 @@ TARGET_COL = "charges"
 
 def load_and_clean_data(path: str | Path = "data/processed/data.csv") -> pd.DataFrame:
     """Charge le dataset brut et applique le nettoyage décidé en Semaine 1."""
-    path = "data/processed/data.csv"
     return pd.read_csv(path)
 
 def split_data(
