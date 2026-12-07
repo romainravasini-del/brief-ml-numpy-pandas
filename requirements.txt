@@ -10,7 +10,6 @@ ipykernel
 
 # Bonus
 streamlit
-# ydata-profiling
 # mlflow
 # shap
 sweetviz
