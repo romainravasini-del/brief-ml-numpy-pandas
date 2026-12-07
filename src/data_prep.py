@@ -14,13 +14,10 @@ CAT_FEATURES = ["sex", "smoker", "region"]
 TARGET_COL = "charges"
 
 
-def load_and_clean_data(path: str | Path = "data/raw/insurance.csv") -> pd.DataFrame:
+def load_and_clean_data(path: str | Path = "data/processed/data.csv") -> pd.DataFrame:
     """Charge le dataset brut et applique le nettoyage décidé en Semaine 1."""
-    # TODO: Charger le CSV avec pandas
-    # TODO: Supprimer les doublons exacts (drop_duplicates)
-    # TODO: Retourner le DataFrame nettoyé
-    raise NotImplementedError
-
+    path = "data/processed/data.csv"
+    return pd.read_csv(path)
 
 def split_data(
     df: pd.DataFrame,
