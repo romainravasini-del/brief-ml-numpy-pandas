@@ -133,14 +133,38 @@ git checkout -b feature/<nom-feature>
 
 <!-- À remplir à l'issue de la semaine 2 -->
 
-- **Décisions de préparation :** `[À compléter : split, encodage, scaling, gestion des valeurs manquantes]`
+- **Décisions de préparation :** Nos choix se sont portés sur des décisions bien distinctes:
+  - Le choix de ne pas utiliser les valeurs manquantes car il n'y en a aucune.
+  - Réutiliser la data de semaine 1 qui était déjà nettoyée.
+  - Réaliser un split train/test de 20% du jeu de données.
+  - Le problème étant d'estimer le coût des polices d'assurances, il est nécessaire d'encoder les variables catégorielles (`OneHotEncoder`) et de mettre à l'échelle les variables numériques (`StandardScaler`).
+
+
 
 | Modèle | Split / Seed | MAE | RMSE | R² | Commentaires |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| LinearRegression (Baseline) | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` |
+| LinearRegression (Baseline) | 80/20 (`1 069` / `268`), `seed=42` | `4 177 $` | `5 956 $` | `0.8069` | Bonne généralisation sans overfitting, fortes sous-estimations sur les fumeurs obèses (`BMI ≥ 30`). |
+| LinearRegression (`log1p(charges)`) | 80/20 (`1 069` / `268`), `seed=42` | `3 756 $` | `7 197 $` | `0.7181` | Améliore la `MAE` sur la majorité des profils mais dégrade `RMSE` / `R²` sur les hauts montants via `expm1`. |
 
 **Analyse des erreurs & pistes d'amélioration :**
-- `[À compléter : exemples d'erreurs fortes, segments sous-estimés/surestimés, idées de features]`
+- Les erreurs fortes :
+  On peut constater que les 10 plus fortes erreurs comportent des profils assez variés et dont 4 sont des fumeurs en situation d'obésité.
+  Les non-fumeurs représentent donc une majorité des erreurs (6/10) mais cela peut s'expliquer par des coûts ponctuels et imprévisibles (ex : accidents du travail, hospitalisation longue, accouchement (15000$ en moyenne aux Etats Unis)).
+  Même si majoritairement les profils de fumeurs se retrouvent dans les hauts postes de dépense, ils ne sont pas majoritaires dans ce Top 10.
+  Faute de pouvoir identifier des facteurs de risque additionnels dans le dataset, il semble difficile de réduire ces erreurs.
+
+- Les segments sous-estimés ou surestimés :
+  La MAE par segment montre que le modèle est précis chez les non-fumeurs (`2 017 $` pour `BMI < 30` et `3 379 $` pour `BMI ≥ 30`), mais que l'erreur explose chez les fumeurs (`8 695 $` pour `BMI < 30` et `9 262 $` pour `BMI ≥ 30`), avec des sous-estimations jusqu'à `+24 111 $` dans le Top 10.
+  Ce constat nous pousse donc à envisager différentes approches pour corriger ces biais :
+  - Les limites du modèle linéaire :
+    Le modèle actuel ne permet pas de prendre en compte les relations non-linéaires entre les variables.
+    Pour garder cette approche linéaire sans toucher directement à notre modèle, on va créer les relations non-linéaires et les features avec le Feature Engineering grâce à l'interaction `smoker × bmi` et aux termes polynomiaux.
+  - Appliquer les pénalités :
+    Pour éviter l'overfitting, on va appliquer des pénalités sur les coefficients de notre modèle grâce à Ridge et Lasso. Cela permettra aussi de réduire l'impact des variables les moins importantes.
+
+    
+    
+
 
 ---
 
