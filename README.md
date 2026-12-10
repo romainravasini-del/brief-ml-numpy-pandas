@@ -145,6 +145,7 @@ git checkout -b feature/<nom-feature>
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | LinearRegression (Baseline) | 80/20 (`1 069` / `268`), `seed=42` | `4 177 $` | `5 956 $` | `0.8069` | Bonne généralisation sans overfitting, fortes sous-estimations sur les fumeurs obèses (`BMI ≥ 30`). |
 | LinearRegression (`log1p(charges)`) | 80/20 (`1 069` / `268`), `seed=42` | `3 756 $` | `7 197 $` | `0.7181` | Améliore la `MAE` sur la majorité des profils mais dégrade `RMSE` / `R²` sur les hauts montants via `expm1`. |
+| LinearRegression + FE (`smoker×bmi`, `age²`) *(Bonus)* | 80/20 (`1 069` / `268`), `seed=42` | `2 887 $` | `4 586 $` | `0.8856` | Corrige le biais sur les fumeurs obèses (`MAE` réduite de `9 262 $` à `4 537 $`) et exporté pour le simulateur Streamlit. |
 
 **Analyse des erreurs & pistes d'amélioration :**
 - Les erreurs fortes :
@@ -205,4 +206,4 @@ git checkout -b feature/<nom-feature>
 - [ ] Slides PDF #1 (Semaine 1 — EDA)
 - [ ] Slides PDF #2 (Semaine 2 — Data Prep & Baseline)
 - [ ] Slides PDF #3 (Semaine 3 — Pipeline & Optimisation)
-- [ ] *(Bonus)* Application Streamlit
+- [x] *(Bonus)* Application Streamlit (`app/app.py` + `app/pages/1_Prediction.py`)
