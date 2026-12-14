@@ -9,7 +9,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
 
-NUM_FEATURES = ["age", "bmi", "children"]
+NUM_FEATURES = ['age', 'bmi', 'children', 'age_sq', 'smoker_bmi']
 CAT_FEATURES = ["sex", "smoker", "region"]
 TARGET_COL = "charges"
 
@@ -47,6 +47,7 @@ def split_data(
         # Séparation X (features) et y (TARGET_COL)
         X = df.drop(columns=[TARGET_COL])
         y = df[TARGET_COL]
+        
 
         # Séparation des données d'entrainement et de test (avec star)
         X_train, X_test, y_train, y_test = train_test_split(
@@ -54,7 +55,7 @@ def split_data(
             y,
             test_size=test_size, # 20 % des données du Dataset seront utilisé pour le test du modèle 
             random_state=random_state, # Constante de reproductibillité définie au-dessus
-            stratify=y['smoker'] # Optionnel
+            stratify=X['smoker'] # Optionnel
         )
 
         # Création d'un tuple pour les jeux de données
@@ -65,14 +66,19 @@ def split_data(
 
 
 def build_preprocessor(
-    num_features: list[str] = NUM_FEATURES,
-    cat_features: list[str] = CAT_FEATURES,
+        X_train_fe: pd.DataFrame,
+        X_test_fe: pd.DataFrame,
+        num_features: list[str] = NUM_FEATURES,
+        cat_features: list[str] = CAT_FEATURES,
 ) -> ColumnTransformer:
     """Construit le ColumnTransformer pour l'encodage et la mise à l'échelle."""
 
     try:
         # Assemblage du ColumnTransformer avec StandardScaler pour les variables numériques et
         # OneHotEncoder pour les variables catégorielles
+        for df_part in (X_train_fe, X_test_fe):
+            df_part['age_sq'] = df_part['age']**2
+            df_part['smoker_bmi'] = (df_part['smoker']=='yes').astype(int) * df_part['bmi']
 
         preprocessor = ColumnTransformer(
             transformers=[
@@ -83,7 +89,6 @@ def build_preprocessor(
         return preprocessor
     except Exception as e:
         return e
-
 
 
 if __name__ == "__main__":
