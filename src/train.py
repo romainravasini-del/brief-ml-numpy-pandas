@@ -3,8 +3,10 @@
 from pathlib import Path
 import joblib
 import numpy as np
-from sklearn.linear_model import LinearRegression
+import pandas as pd
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error, mean_squared_error
+from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
 from src.data_prep import (
     RANDOM_STATE,
@@ -86,5 +88,55 @@ def train_baseline(save_path: Path = MODEL_PATH) -> Pipeline:
     return model_multiple
 
 
+BEST_MODEL_PATH = Path("models/best_model.joblib")
+
+def optimize_models(save_path: Path = BEST_MODEL_PATH) -> tuple[Pipeline, pd.DataFrame]:
+    """Compare LinearRegression, Ridge, Lasso (et ElasticNet) par CV et sauvegarde le meilleur."""
+    # 1. Charger les données et séparer X_train, X_test, y_train, y_test
+    df = load_and_clean_data()
+    X_train, X_test, y_train, y_test = split_data(df)
+    preprocessor = build_preprocessor()
+
+    # 2. Définir la grille d'hyperparamètres pour Ridge, Lasso (et optionnellement ElasticNet)
+    alphas = [0.01, 0.1, 1.0, 10.0, 100.0]
+    models_config = {
+         "LinearRegression": (LinearRegression(), {}),
+         "Ridge": (Ridge(), {"model__alpha": alphas}),
+         "Lasso": (Lasso(max_iter=10000), {"model__alpha": alphas}),
+         "ElasticNet": (ElasticNet(max_iter=10000), {"model__alpha": alphas, "model__l1_ratio": [0.2, 0.5, 0.8]}),
+    }
+
+    # 3. Boucle d'optimisation (GridSearchCV sur chaque modèle)
+    results = []
+    best_model = None
+    best_rmse = float("inf")
+
+    for name, (estimator, params) in models_config.items():
+        # Assembler le Pipeline avec preprocessor et estimator
+        pipe = Pipeline(steps=[("preprocessor", preprocessor), ("model", estimator)])
+
+        # Configurer GridSearchCV
+        grid = GridSearchCV( pipe, param_grid=params, cv=5, scoring="neg_root_mean_squared_error")
+        grid.fit(X_train, y_train)
+
+        # Récupérer le meilleur pipeline et évaluer sur X_test
+        candidate = grid.best_estimator_
+        metrics = evaluate_model(y_test, candidate.predict(X_test))
+        cv_rmse = -grid.best_score_
+
+        # Ajouter les infos dans results et mettre à jour best_model si metrics["rmse"] < best_rmse
+        results.append({"model": name, "cv_rmse": cv_rmse, "best_params": grid.best_params_, **metrics})
+        pass
+
+    # 4.Créer le DataFrame comparatif trié par RMSE, sauvegarder best_model dans save_path et retourner (best_model, df_results)
+    df_results = pd.DataFrame(results).sort_values("rmse")
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(best_model, save_path)
+    return best_model, df_results
+    return best_model, pd.DataFrame(results)
+
+
 if __name__ == "__main__":
     train_baseline()
+    # Décommenter une fois optimize_models() complétée :
+    optimize_models()
