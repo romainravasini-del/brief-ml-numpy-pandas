@@ -6,7 +6,6 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error, mean_squared_error
 from sklearn.pipeline import Pipeline
-
 from src.data_prep import (
     RANDOM_STATE,
     build_preprocessor,
@@ -34,29 +33,57 @@ def evaluate_model(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
 
 def train_baseline(save_path: Path = MODEL_PATH) -> Pipeline:
     """Entraîne le pipeline baseline et sauvegarde le modèle."""
-    # 1. Charger les données avec load_and_clean_data()
     df = load_and_clean_data()
+    X_train, X_test, y_train, y_test = split_data(df)
 
-    # TODO: 2. Séparer train / test avec split_data(df)
-    # X_train, X_test, y_train, y_test = ___
+    preprocessor_fe = build_preprocessor()
 
-    # TODO: 3. Construire le Pipeline(steps=[("preprocessor", build_preprocessor()), ("model", LinearRegression())])
-    # pipeline = ___
+    
 
-    # TODO: 4. Entraîner sur (X_train, y_train)
-    # pipeline.fit(___, ___)
+# Création d'un Pipeline pour automatiser le processus de notre modèle
+    model_multiple = Pipeline(steps=[
+        ("preprocessor", preprocessor_fe),
+        ("model", LinearRegression()),
+        ])
 
-    # TODO: 5. Évaluer sur train et test avec evaluate_model(...)
-    # print("\n--- Train ---")
-    # evaluate_model(___, pipeline.predict(___))
-    # print("\n--- Test ---")
-    # evaluate_model(___, pipeline.predict(___))
+# Entraînement du modèle
+    model_multiple.fit(X_train, y_train)
 
-    # TODO: 6. Créer le dossier parent et sauvegarder le pipeline avec joblib.dump(pipeline, save_path)
-    # save_path.parent.mkdir(parents=True, exist_ok=True)
-    # joblib.dump(___, ___)
-    # return pipeline
-    return
+# Evaluation du modèle
+    evaluate_model(y_train, model_multiple.predict(X_train))
+    evaluate_model(y_test, model_multiple.predict(X_test))
+
+# Récupération des composants du modèle
+    reg = model_multiple.named_steps["model"]
+    feature_names = model_multiple.named_steps["preprocessor"].get_feature_names_out()
+
+    print(f"Train : {X_train.shape[0]} charges en $")
+    print(f"Test  : {X_test.shape[0]} charges en $")
+    print(f"Features encodées : {len(feature_names)}")
+    print("✓ Modèle de régression multiple entraîné !")
+    print("\n" + "=" * 70)
+    print("COEFFICIENTS DU MODÈLE")
+    print("=" * 70)
+    print(f"\nIntercept (β₀) : {reg.intercept_:,.2f}$")
+    print("\nCoefficients des features :")
+
+# Calcul des coefficients pour chaque colonne
+    for feature, coef in zip(feature_names, reg.coef_):
+        print(f"  β_{feature:24} : {coef:10,.2f}$")
+
+# Création d'un nouveau dictionnaire avec le nom des colonnes et leur coefficient calculé
+    coefs = dict(zip(feature_names, reg.coef_))
+
+    print("\nInterprétation (toutes choses égales par ailleurs) :")
+    print(f"   • +1 écart-type d'âge        → {coefs['num__age']:+,.0f}$")
+    print(f"   • +1 écart-type de BMI       → {coefs['num__bmi']:+,.0f}$")
+    print(f"   • +1 écart-type d'enfants    → {coefs['num__children']:+,.0f}$")
+    print(f"   • Homme (vs femme)           → {coefs['cat__sex_male']:+,.0f}$")
+    print(f"   • Fumeur (vs non)            → {coefs['cat__smoker_yes']:+,.0f}$")
+    print(f"   • Régions (vs northeast) : NW {coefs['cat__region_northwest']:+,.0f}$ | SE {coefs['cat__region_southeast']:+,.0f}$ | SW {coefs['cat__region_southwest']:+,.0f}$")
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model_multiple, save_path)
+    return model_multiple
 
 
 if __name__ == "__main__":
