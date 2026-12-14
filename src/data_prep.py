@@ -54,7 +54,7 @@ def split_data(
             y,
             test_size=test_size, # 20 % des données du Dataset seront utilisé pour le test du modèle 
             random_state=random_state, # Constante de reproductibillité définie au-dessus
-            stratify=y['smoker']
+            stratify=y['smoker'] # Optionnel
         )
 
         # Création d'un tuple pour les jeux de données
