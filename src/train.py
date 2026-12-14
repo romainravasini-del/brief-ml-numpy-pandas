@@ -9,7 +9,6 @@ from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_err
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
 from src.data_prep import (
-    RANDOM_STATE,
     build_preprocessor,
     load_and_clean_data,
     split_data,
@@ -126,14 +125,15 @@ def optimize_models(save_path: Path = BEST_MODEL_PATH) -> tuple[Pipeline, pd.Dat
 
         # Ajouter les infos dans results et mettre à jour best_model si metrics["rmse"] < best_rmse
         results.append({"model": name, "cv_rmse": cv_rmse, "best_params": grid.best_params_, **metrics})
-        pass
+        if metrics["rmse"] < best_rmse:
+            best_rmse = metrics["rmse"]
+            best_model = candidate
 
     # 4.Créer le DataFrame comparatif trié par RMSE, sauvegarder best_model dans save_path et retourner (best_model, df_results)
     df_results = pd.DataFrame(results).sort_values("rmse")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(best_model, save_path)
     return best_model, df_results
-    return best_model, pd.DataFrame(results)
 
 
 if __name__ == "__main__":
