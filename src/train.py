@@ -2,9 +2,10 @@
 
 from pathlib import Path
 import joblib
+import mlflow
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge, LogisticRegression
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error, mean_squared_error
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
@@ -110,30 +111,47 @@ def optimize_models(save_path: Path = BEST_MODEL_PATH) -> tuple[Pipeline, pd.Dat
     best_model = None
     best_rmse = float("inf")
 
+    mlflow.set_experiment("insurance_charges")
+
     for name, (estimator, params) in models_config.items():
-        # Assembler le Pipeline avec preprocessor et estimator
-        pipe = Pipeline(steps=[("preprocessor", preprocessor), ("model", estimator)])
+        with mlflow.start_run(run_name=name):
+            # Assembler le Pipeline avec preprocessor et estimator
+            pipe = Pipeline(steps=[("preprocessor", preprocessor), ("model", estimator)])
 
-        # Configurer GridSearchCV
-        grid = GridSearchCV( pipe, param_grid=params, cv=5, scoring="neg_root_mean_squared_error")
-        grid.fit(X_train, y_train)
+            # Configurer GridSearchCV
+            grid = GridSearchCV( pipe, param_grid=params, cv=5, scoring="neg_root_mean_squared_error")
+            grid.fit(X_train, y_train)
 
-        # Récupérer le meilleur pipeline et évaluer sur X_test
-        candidate = grid.best_estimator_
-        metrics = evaluate_model(y_test, candidate.predict(X_test))
-        cv_rmse = -grid.best_score_
+            # Récupérer le meilleur pipeline et évaluer sur X_test
+            candidate = grid.best_estimator_
+            metrics = evaluate_model(y_test, candidate.predict(X_test))
+            cv_rmse = -grid.best_score_
 
-        # Ajouter les infos dans results et mettre à jour best_model si metrics["rmse"] < best_rmse
-        results.append({"model": name, "cv_rmse": cv_rmse, "best_params": grid.best_params_, **metrics})
-        if metrics["rmse"] < best_rmse:
-            best_rmse = metrics["rmse"]
-            best_model = candidate
+            mlflow.log_param("model_name", name)
+            mlflow.log_params(grid.best_params_)
+
+            mlflow.log_metrics({
+                "cv_rmse": cv_rmse,
+                "test_mae": metrics["mae"],
+                "test_rmse": metrics["rmse"],
+                "test_r2": metrics["r2"],
+            })
+            mlflow.sklearn.log_model(candidate, name="model")
+
+            # Ajouter les infos dans results et mettre à jour best_model si metrics["rmse"] < best_rmse
+            results.append({"model": name, "cv_rmse": cv_rmse, "best_params": grid.best_params_, **metrics})
+            if metrics["rmse"] < best_rmse:
+                best_rmse = metrics["rmse"]
+                best_model = candidate
+
 
     # 4.Créer le DataFrame comparatif trié par RMSE, sauvegarder best_model dans save_path et retourner (best_model, df_results)
     df_results = pd.DataFrame(results).sort_values("rmse")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(best_model, save_path)
     print(df_results.to_string(index=False))
+
+
     return best_model, df_results
 
 
