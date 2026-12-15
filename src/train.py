@@ -37,7 +37,7 @@ def train_baseline(save_path: Path = MODEL_PATH) -> Pipeline:
     df = load_and_clean_data()
     X_train, X_test, y_train, y_test = split_data(df)
 
-    preprocessor_fe = build_preprocessor()
+    preprocessor_fe = build_preprocessor(X_train, X_test)
 
     
 
@@ -94,7 +94,7 @@ def optimize_models(save_path: Path = BEST_MODEL_PATH) -> tuple[Pipeline, pd.Dat
     # 1. Charger les données et séparer X_train, X_test, y_train, y_test
     df = load_and_clean_data()
     X_train, X_test, y_train, y_test = split_data(df)
-    preprocessor = build_preprocessor()
+    preprocessor = build_preprocessor(X_train, X_test)
 
     # 2. Définir la grille d'hyperparamètres pour Ridge, Lasso (et optionnellement ElasticNet)
     alphas = [0.01, 0.1, 1.0, 10.0, 100.0]
@@ -133,6 +133,7 @@ def optimize_models(save_path: Path = BEST_MODEL_PATH) -> tuple[Pipeline, pd.Dat
     df_results = pd.DataFrame(results).sort_values("rmse")
     save_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(best_model, save_path)
+    print(df_results.to_string(index=False))
     return best_model, df_results
 
 

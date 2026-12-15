@@ -77,7 +77,7 @@ def build_preprocessor(
         # Assemblage du ColumnTransformer avec StandardScaler pour les variables numériques et
         # OneHotEncoder pour les variables catégorielles
         for df_part in (X_train_fe, X_test_fe):
-            df_part['age_sq'] = df_part['age']**2
+            df_part['age_sq'] = df_part['age'].astype('int32') ** 2
             df_part['smoker_bmi'] = (df_part['smoker']=='yes').astype(int) * df_part['bmi']
 
         preprocessor = ColumnTransformer(
