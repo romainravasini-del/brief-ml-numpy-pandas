@@ -27,7 +27,6 @@ def load_and_clean_data(path: str | Path = "data/processed/data.csv") -> pd.Data
         data_clean['region'] = data_clean['region'].astype('category')
 
         # Adaptation des colonnes ayant le type 'int64' en 'int8' (valeurs entre -128 et 127)
-        data_clean['age'] = data_clean['age'].astype('int8')
         data_clean['children'] = data_clean['children'].astype('int8')
 
         data_clean.info()
