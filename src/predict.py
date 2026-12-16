@@ -37,5 +37,4 @@ if __name__ == "__main__":
     prediction = predict_charges(exemple_assure)
     print(f"Prédiction test : {prediction[0]:.2f} $") #Prédiction en dollars arrondie et affichée avec 2 chiffres après la virgule
 
-    #Exécuter dans le terminal avec : .venv\Scripts\activate
-    # Puis :  python src/predict.py
+    
