@@ -9,8 +9,8 @@ st.set_page_config(page_title="Explications données par le modèle", layout="wi
 st.title("Simulation & Prédiction des dépenses de santé")
 st.markdown("---")
 
-MODEL_PATH = Path("models/baseline_linear_regression.joblib")
-RMSE_MODEL = 4586.0  
+MODEL_PATH = Path("models/best_model.joblib")
+RMSE_MODEL = 3810.0
 
 
 @st.cache_resource

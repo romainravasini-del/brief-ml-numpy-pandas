@@ -1,6 +1,6 @@
 # Prédiction des charges d'assurance (`charges`)
 
-> **Statut :** Template à compléter au fil des 3 semaines du brief.
+> **Statut :** Projet finalisé (Semaines 1 à 3 — EDA, Data Prep, Pipeline & Optimisation).
 
 ## Contexte
 
@@ -171,39 +171,45 @@ git checkout -b feature/<nom-feature>
 
 ### Semaine 3 — Pipeline & Optimisation des modèles
 
-<!-- À remplir à l'issue de la semaine 3 -->
+- **Architecture du pipeline :**
+  - Split `80/20` (`1 069` train / `268` test) stratifié sur `smoker` (`RANDOM_STATE = 42`) + Feature Engineering ciblé (`age_sq = age²`, `smoker_bmi = smoker × bmi`).
+  - `ColumnTransformer` : `StandardScaler()` sur `['age', 'bmi', 'children', 'age_sq', 'smoker_bmi']` et `OneHotEncoder(drop="first", handle_unknown="ignore")` sur `['sex', 'smoker', 'region']`.
+  - Validation croisée `GridSearchCV` (`cv=5`, `scoring="neg_root_mean_squared_error"`) sur `alphas = [0.01, 0.1, 1.0, 10.0, 100.0]` (et `l1_ratio = [0.2, 0.5, 0.8]` pour `ElasticNet`), avec suivi des expériences dans **MLflow** (`insurance_charges`) et export du meilleur pipeline dans `models/best_model.joblib`.
 
-- **Architecture du pipeline :** `[À compléter : ColumnTransformer, hyperparamètres testés, validation croisée]`
-
-| Modèle | Score CV (`[métrique]`) | MAE (Test) | RMSE (Test) | R² (Test) | Points forts / Points faibles |
+| Modèle | Score CV (`RMSE 5-fold`) | MAE (Test) | RMSE (Test) | R² (Test) | Points forts / Points faibles |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| LinearRegression | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` |
-| Ridge (`alpha=...`) | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` |
-| Lasso (`alpha=...`) | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` |
-| ElasticNet *(optionnel)* | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` | `[À compléter]` |
+| LinearRegression | `5 055 $` | `2 606 $` | `3 892 $` | `0.8949` | Simple et interprétable ; sans pénalité face aux features corrélées (`age`/`age²`, `smoker`/`smoker×bmi`). |
+| Ridge (`alpha=0.1`) | **`5 055 $`** (`5 054,5 $`) | `2 598 $` | `3 884 $` | `0.8954` | Meilleur score en CV 5-fold ; stabilise les coefficients sans en annuler. |
+| Lasso (`alpha=1.0`) | `5 055 $` (`5 054,7 $`) | `2 602 $` | `3 886 $` | `0.8952` | Pénalité L1 permettant la sélection de variables ; performances très proches de Ridge. |
+| ElasticNet (`alpha=0.01`, `l1_ratio=0.8`) | `5 081 $` | **`2 507 $`** | **`3 810 $`** | **`0.8993`** | Meilleur score sur le jeu de test (~`90 %` de variance expliquée) ; combine L1 + L2, CV légèrement plus élevé. |
 
 **Recommandation finale métier :**
-- `[À compléter : modèle retenu, compromis performance/simplicité/interprétabilité, usage pour la tarification]`
+- Le modèle **`ElasticNet` (`alpha=0.01`, `l1_ratio=0.8`)** nous semble le plus à même de fournir les résultats attendus : il atteint **`R² = 0.8993`**, **`MAE = 2 507 $`** et **`RMSE = 3 810 $`** sur le jeu de test tout en restant rapide, simple et directement interprétable (`Ridge alpha=0.1` restant l'alternative la plus stable en CV à `5 054,5 $`).
+- **Usage recommandé pour la tarification :** utiliser le modèle comme base d'estimation de la prime pure attendue (avec grille tarifaire segmentée sur le croisement `smoker` × `BMI ≥ 30`), complétée par une marge de mutualisation/réserve pour absorber les aléas médicaux extrêmes.
 
 ---
 
 ## Limites & Pistes d'amélioration
 
-<!-- À remplir en fin de projet -->
-
-- `[À compléter : limites du modèle linéaire, hétéroscédasticité, variables absentes du dataset, etc.]`
-- `[À compléter : prochaines étapes / roadmap]`
+- **Limites identifiées :**
+  - **Hétéroscédasticité des résidus :** l'erreur reste nettement plus faible chez les non-fumeurs (`~2 350 $`) que chez les fumeurs (`~4 500–5 070 $`).
+  - **Variables absentes du dataset :** seulement 6 variables démographiques/santé — les comorbidités, antécédents médicaux, traitements lourds ou événements ponctuels (hospitalisations imprévues, maternité) créent une variance irréductible.
+  - **Cadre linéaire :** même avec `smoker × bmi` et `age²`, les seuils complexes (ex. décrochage net à `BMI ≥ 30`) restent approximés par des courbes lisses.
+- **Prochaines étapes / Roadmap :**
+  - Enrichir le dataset avec des variables cliniques/comportementales (antécédents, intensité du tabagisme, activité physique) dans le respect du cadre réglementaire.
+  - Tester des modèles non linéaires (Random Forest, Gradient Boosting / XGBoost) et l'interprétabilité locale (`SHAP`) pour expliquer chaque devis client.
+  
 
 ---
 
 ## Livrables
 
-- [ ] Code source versionné sur Git (branches & commits propres)
-- [ ] Notebook(s) EDA et modélisation structurés
-- [ ] Pipeline scikit-learn complet + modèle exporté (`models/*.joblib`) + script de chargement
-- [ ] `README.md` complété (installation, exécution, résultats)
-- [ ] Tableau comparatif et analyse d'erreurs documentés
-- [ ] Slides PDF #1 (Semaine 1 — EDA)
-- [ ] Slides PDF #2 (Semaine 2 — Data Prep & Baseline)
-- [ ] Slides PDF #3 (Semaine 3 — Pipeline & Optimisation)
-- [x] *(Bonus)* Application Streamlit (`app/app.py` + `app/pages/1_Prediction.py`)
+- [x] Code source versionné sur Git (branches & commits propres)
+- [x] Notebook(s) EDA et modélisation structurés
+- [x] Pipeline scikit-learn complet + modèle exporté (`models/*.joblib`) + script de chargement
+- [x] `README.md` complété (installation, exécution, résultats)
+- [x] Tableau comparatif et analyse d'erreurs documentés
+- [x] Slides PDF #1 (Semaine 1 — EDA)
+- [x] Slides PDF #2 (Semaine 2 — Data Prep & Baseline)
+- [x] Slides PDF #3 (Semaine 3 — Pipeline & Optimisation)
+- [x] *(Bonus)* Application Streamlit (`app/app.py` + `app/pages/1_Prediction.py` + `app/pages/2_Explications.py`)
